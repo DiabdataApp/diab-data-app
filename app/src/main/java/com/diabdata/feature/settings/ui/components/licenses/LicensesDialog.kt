@@ -154,7 +154,9 @@ fun LicensesDialog(onDismiss: () -> Unit) {
                                 modifier = modifier
                                     .padding(8.dp),
                                 color = MaterialTheme.colorScheme.onSurface,
-                                style = MaterialTheme.typography.bodySmall.copy(fontFamily = Monospace)
+                                style = MaterialTheme.typography.bodySmall.copy(
+                                    fontFamily = Monospace
+                                )
                             )
                         }
                     }
