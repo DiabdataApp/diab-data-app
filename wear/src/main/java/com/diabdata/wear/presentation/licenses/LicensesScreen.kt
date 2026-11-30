@@ -7,10 +7,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.items
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
-import androidx.wear.compose.material3.Button
+import androidx.wear.compose.material3.ButtonDefaults
+import androidx.wear.compose.material3.FilledTonalButton
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
@@ -27,15 +29,13 @@ fun LicensesScreen(onLibraryClick: (String) -> Unit) {
     val transformingLazyColumnState = rememberTransformingLazyColumnState()
 
     ScreenScaffold(
-        modifier = Modifier.fillMaxSize(),
-        scrollState = transformingLazyColumnState
+        modifier = Modifier.fillMaxSize(), scrollState = transformingLazyColumnState
     ) { contentPadding ->
         val context = LocalContext.current
         val libs = remember { Libs.Builder().withJson(context, R.raw.aboutlibraries).build() }
 
         TransformingLazyColumn(
-            state = transformingLazyColumnState,
-            contentPadding = contentPadding
+            state = transformingLazyColumnState, contentPadding = contentPadding
         ) {
             item {
                 ListHeader(
@@ -49,17 +49,28 @@ fun LicensesScreen(onLibraryClick: (String) -> Unit) {
                 }
             }
             items(libs.libraries) { library ->
-                Button(
+                FilledTonalButton(
                     modifier = Modifier
                         .fillMaxWidth()
                         .transformedHeight(this, transformationSpec),
                     transformation = SurfaceTransformation(transformationSpec),
                     onClick = {
                         onLibraryClick(library.uniqueId)
-                    }
-                ) {
-                    Text(library.name)
-                }
+                    },
+                    label = {
+                        Text(
+                            text = library.name, maxLines = 1, overflow = TextOverflow.Ellipsis
+                        )
+                    },
+                    secondaryLabel = {
+                        library.licenses.firstOrNull()?.name?.let {
+                            Text(
+                                text = it
+                            )
+                        }
+                    },
+                    colors = ButtonDefaults.filledTonalButtonColors()
+                )
             }
         }
     }

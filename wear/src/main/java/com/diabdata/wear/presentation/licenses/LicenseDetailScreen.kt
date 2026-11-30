@@ -7,6 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
@@ -63,7 +64,9 @@ fun LicenseDetailScreen(libraryId: String?) {
                             vertical = contentPadding.calculateBottomPadding()
                         )
                         .transformedHeight(this, transformationSpec),
-                    fontStyle = MaterialTheme.typography.bodySmall.fontStyle,
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        fontFamily = FontFamily.Monospace
+                    ),
                     text = library.licenses.firstOrNull()?.licenseContent ?: licenseNotFoundText
                 )
             }
