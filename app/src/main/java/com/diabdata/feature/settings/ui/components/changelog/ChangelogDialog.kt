@@ -76,7 +76,7 @@ fun ChangelogDialog(onDismiss: () -> Unit) {
                     )
                     Spacer(Modifier.width(12.dp))
                     Text(
-                        text = "Updates - 09/08/2026",
+                        text = "Updates - 30/11/2026",
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -90,27 +90,34 @@ fun ChangelogDialog(onDismiss: () -> Unit) {
                         .heightIn(max = maxHeight)
                 ) {
                     changelogSection(
-                        "New features",
+                        "\uD83D\uDCDC Open-Source Licenses",
                         listOf(
-                            "Added scheduled backup feature",
-                            "Added database encryption. if data was already stored it will be migrated.",
-                            "Added backup encryption.",
-                            "Consolidated data export and changed backup format."
+                            "New About screen (Settings → About): with the app version and an Open-source licenses list, generated at build time by AboutLibraries, so new dependencies show up automatically.",
+                            "Full license texts now open in an in-app dialog, in a monospace font for readability, instead of an external link.",
                         )
                     )
 
                     changelogSection(
-                        "GUI",
+                        "\uD83D\uDD04 Backup Import",
                         listOf(
-                            "Improved navigation bar responsiveness.",
-                            "Overhauled settings menu."
+                            "Re-importing a backup no longer fails with a UNIQUE constraint error: each entry now carries a unique ID, and conflicts are resolved inside a single transaction, keeping the most recent version.",
                         )
                     )
 
                     changelogSection(
-                        "Bug fixes",
+                        "\uD83D\uDDC4\uFE0F Database",
                         listOf(
-                            "Fixed conditional display issue of important date card on home screen."
+                            "Fixed a crash when upgrading from database schema 21 (`MIGRATION_21_22`).",
+                            "Entry timestamps migrated to `Instant`, and `updatedAt` is now kept in sync on every update"
+                        )
+                    )
+
+                    changelogSection(
+                        "\uD83D\uDC1B Bug Fixes",
+                        listOf(
+                            "Fixed recycling a medical device updating the wrong property.",
+                            "Date pickers now follow the app's locale",
+                            "Fixed the \"0 days\" label and missing French translations for empty quantities"
                         )
                     )
                 }
