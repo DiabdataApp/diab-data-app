@@ -92,32 +92,33 @@ fun ChangelogDialog(onDismiss: () -> Unit) {
                     changelogSection(
                         "\uD83D\uDCDC Open-Source Licenses",
                         listOf(
-                            "New About screen (Settings → About): with the app version and an Open-source licenses list, generated at build time by AboutLibraries, so new dependencies show up automatically.",
-                            "Full license texts now open in an in-app dialog, in a monospace font for readability, instead of an external link.",
+                            "New About screen (Settings → About) showing the app version and the list of open-source licenses.",
+                            "License texts now open directly in the app, in an easier-to-read font."
                         )
                     )
 
                     changelogSection(
                         "\uD83D\uDD04 Backup Import",
                         listOf(
-                            "Re-importing a backup no longer fails with a UNIQUE constraint error: each entry now carries a unique ID, and conflicts are resolved inside a single transaction, keeping the most recent version.",
+                            "Re-importing a backup no longer fails because of duplicate entries: the most recent version of each entry is kept.",
+                            "Older backups still import correctly."
                         )
                     )
 
                     changelogSection(
-                        "\uD83D\uDDC4\uFE0F Database",
+                        "\uD83D\uDCE6 App Size",
                         listOf(
-                            "Fixed a crash when upgrading from database schema 21 (`MIGRATION_21_22`).",
-                            "Entry timestamps migrated to `Instant`, and `updatedAt` is now kept in sync on every update"
+                            "The app is lighter: about 16 MB instead of 22 MB."
                         )
                     )
 
                     changelogSection(
                         "\uD83D\uDC1B Bug Fixes",
                         listOf(
-                            "Fixed recycling a medical device updating the wrong property.",
-                            "Date pickers now follow the app's locale",
-                            "Fixed the \"0 days\" label and missing French translations for empty quantities"
+                            "Fixed a crash when updating the app from an older version.",
+                            "Fixed recycling a medical device updating the wrong information.",
+                            "Date pickers now follow the app's language.",
+                            "Fixed the \"0 days\" label and missing French translations."
                         )
                     )
                 }
