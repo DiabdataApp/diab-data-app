@@ -33,6 +33,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontFamily.Companion.Monospace
+import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.unit.dp
 import com.diabdata.R
 import com.diabdata.core.utils.ui.SvgIcon
@@ -44,6 +47,7 @@ import com.mikepenz.aboutlibraries.ui.compose.m3.LibrariesContainer
 import com.mikepenz.aboutlibraries.ui.compose.m3.libraryColors
 import com.mikepenz.aboutlibraries.ui.compose.m3.style.m3VariantColors
 import com.mikepenz.aboutlibraries.ui.compose.style.LicenseHueResolver
+import com.mikepenz.aboutlibraries.ui.compose.util.htmlReadyLicenseContent
 import com.mikepenz.aboutlibraries.ui.compose.variant.LibrariesVariant
 import com.mikepenz.aboutlibraries.ui.compose.variant.LibraryActionKind
 
@@ -136,7 +140,26 @@ fun LicensesDialog(onDismiss: () -> Unit) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(max = maxHeight),
-                    licenseDialogConfirmText = closeButtonText
+                    licenseDialogConfirmText = closeButtonText,
+                    licenseDialogBody = { library, modifier ->
+                        val license = remember(library) {
+                            library.htmlReadyLicenseContent
+                                .takeIf { it.isNotEmpty() }
+                                ?.let { AnnotatedString.fromHtml(it) }
+                        }
+
+                        if (license != null) {
+                            Text(
+                                text = license,
+                                modifier = modifier
+                                    .padding(8.dp),
+                                color = MaterialTheme.colorScheme.onSurface,
+                                style = MaterialTheme.typography.bodySmall.copy(
+                                    fontFamily = Monospace
+                                )
+                            )
+                        }
+                    }
                 )
 
                 Spacer(modifier = Modifier.height(24.dp))
