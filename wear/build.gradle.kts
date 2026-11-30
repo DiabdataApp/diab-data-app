@@ -3,6 +3,8 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlint.gradle)
+    alias(libs.plugins.aboutLibraries)
 }
 
 val localProperties = Properties()
@@ -30,9 +32,8 @@ android {
         applicationId = "com.diabdata"
         minSdk = 26
         targetSdk = 36
-        versionCode = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 4
-        versionName = "1.7"
-
+        versionCode = 16
+        versionName = "1.8"
     }
 
     if (storeF != null && storeF.exists()) {
@@ -71,15 +72,23 @@ android {
         }
     }
 
+    aboutLibraries {
+        collect {
+            configPath = file("config")
+        }
+    }
+
     useLibrary("wear-sdk")
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
 dependencies {
     // Platform BOMs for consistent versions
     implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.wear.compose.navigation)
 
     // Compose
     implementation(libs.androidx.ui)
@@ -89,13 +98,15 @@ dependencies {
 
     // Wear specific
     implementation(libs.androidx.core.splashscreen)
+    implementation(libs.androidx.wear.compose.material3)
     implementation(libs.horologist.compose.tools)
     implementation(libs.androidx.wear.tooling.preview)
     implementation(libs.play.services.wearable)
     implementation(libs.androidx.wear)
 
     // Tiles - These are the key changes
-    implementation(libs.androidx.tiles.material) // The material components for tiles (now using the single, correct alias)
+    // The material components for tiles (now using the single, correct alias)
+    implementation(libs.androidx.tiles.material)
     implementation(libs.horologist.tiles)
 
     // Protolayout (correctly declared)
@@ -124,6 +135,10 @@ dependencies {
     debugImplementation(libs.androidx.tiles.renderer)
     debugImplementation(libs.tiles.tooling.preview)
 
+    // Licenses
+    implementation(libs.aboutlibraries.core)
+
+    // Tests
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.ui.test.junit4)
     testImplementation(libs.androidx.tiles.testing)

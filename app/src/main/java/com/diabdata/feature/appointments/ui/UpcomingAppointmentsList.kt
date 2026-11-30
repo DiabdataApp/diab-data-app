@@ -31,26 +31,26 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.diabdata.core.database.DataViewModel
 import com.diabdata.core.model.Appointment
+import com.diabdata.core.ui.components.cardsList.CardItem
+import com.diabdata.core.ui.components.cardsList.CardsList
+import com.diabdata.core.utils.ui.ColoredIconCircleProps
+import com.diabdata.core.utils.ui.SvgIcon
+import com.diabdata.shared.R as shared
 import com.diabdata.shared.utils.dataTypes.AddableType
 import com.diabdata.shared.utils.dataTypes.AppointmentType
 import com.diabdata.shared.utils.dateUtils.formatLocalDateTime
 import com.diabdata.shared.utils.dateUtils.toRelativeString
-import com.diabdata.core.utils.ui.ColoredIconCircleProps
-import com.diabdata.core.ui.components.cardsList.CardItem
-import com.diabdata.core.ui.components.cardsList.CardsList
-import com.diabdata.core.utils.ui.SvgIcon
 import java.time.LocalDate
 import java.time.LocalDateTime
-import com.diabdata.shared.R as shared
+import kotlin.time.Instant
 
 @Composable
-fun UpcomingAppointmentsListContent(
-    upcomingAppointments: List<Appointment>
-) {
+fun UpcomingAppointmentsListContent(upcomingAppointments: List<Appointment>) {
     if (upcomingAppointments.isEmpty()) return
 
     val context = LocalContext.current
     val primaryColor = MaterialTheme.colorScheme.primary
+    val surfaceVariantColor = MaterialTheme.colorScheme.onSurfaceVariant
 
     CardsList(
         header = stringResource(shared.string.appointments_homescreen_upcoming_appointments),
@@ -93,13 +93,13 @@ fun UpcomingAppointmentsListContent(
                                         modifier = Modifier.size(22.dp),
                                         colors = IconButtonDefaults.iconButtonColors(
                                             containerColor = Color.Transparent,
-                                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                            contentColor = surfaceVariantColor
                                         )
                                     ) {
                                         SvgIcon(
                                             resId = shared.drawable.note_icon_vector,
                                             modifier = Modifier.size(18.dp),
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            color = surfaceVariantColor
                                         )
                                     }
                                     if (showNotesDialog) {
@@ -114,7 +114,9 @@ fun UpcomingAppointmentsListContent(
                                             },
                                             title = {
                                                 Text(
-                                                    text = stringResource(shared.string.common_notes_label),
+                                                    text = stringResource(
+                                                        shared.string.common_notes_label
+                                                    ),
                                                     style = MaterialTheme.typography.titleMedium
                                                 )
                                             },
@@ -128,7 +130,11 @@ fun UpcomingAppointmentsListContent(
                                                 TextButton(onClick = {
                                                     showNotesDialog = false
                                                 }) {
-                                                    Text(text = stringResource(shared.string.common_confirm))
+                                                    Text(
+                                                        text = stringResource(
+                                                            shared.string.common_confirm
+                                                        )
+                                                    )
                                                 }
                                             }
                                         )
@@ -140,7 +146,7 @@ fun UpcomingAppointmentsListContent(
                                         formatLocalDateTime(appointment.date)
                                     ),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = surfaceVariantColor
                                 )
                             }
                         }
@@ -148,13 +154,13 @@ fun UpcomingAppointmentsListContent(
                             SvgIcon(
                                 resId = shared.drawable.hourglass_icon_vector,
                                 modifier = Modifier.size(15.dp),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = surfaceVariantColor
                             )
                             Spacer(Modifier.width(4.dp))
                             Text(
                                 text = remainingText,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = surfaceVariantColor
                             )
                         }
                     }
@@ -180,9 +186,10 @@ fun PreviewUpcomingAppointmentsList() {
             date = LocalDateTime.now().plusDays(5),
             notes = "Rappel vaccin",
             id = 1,
-            createdAt = LocalDate.of(2015, 3, 1),
+            createdAt = Instant.parse(LocalDate.of(2015, 3, 1).toString()),
             isArchived = false,
-            updatedAt = LocalDate.of(2015, 4, 2),
+            updatedAt = Instant.parse(LocalDate.of(2015, 4, 2).toString()),
+            entryUuid = "preview-1"
         ),
         Appointment(
             doctor = "Dr. Martin",
@@ -190,9 +197,10 @@ fun PreviewUpcomingAppointmentsList() {
             date = LocalDateTime.now().plusMonths(2),
             notes = null,
             id = 2,
-            createdAt = LocalDate.of(2015, 3, 1),
+            createdAt = Instant.parse(LocalDate.of(2015, 3, 1).toString()),
             isArchived = false,
-            updatedAt = LocalDate.of(2015, 4, 2),
+            updatedAt = Instant.parse(LocalDate.of(2015, 4, 2).toString()),
+            entryUuid = "preview-2"
         )
     )
 

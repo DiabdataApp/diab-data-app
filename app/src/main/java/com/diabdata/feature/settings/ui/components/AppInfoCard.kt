@@ -40,24 +40,28 @@ import com.diabdata.core.ui.theme.ExtendedTheme
 import com.diabdata.core.ui.theme.GoogleSansFlexFontFamily
 import com.diabdata.core.utils.ui.ColoredIconCircle
 import com.diabdata.core.utils.ui.SvgIcon
-import com.diabdata.feature.settings.sections.dataSettings.ui.components.locale
 import com.diabdata.shared.R as shared
 
 @Composable
-fun AppInfoCard(isBeta: Boolean, versionName: String, showChangeLogDialog: () -> Unit) {
+fun AppInfoCard(
+    isBeta: Boolean,
+    versionName: String,
+    showChangeLogDialog: () -> Unit,
+    showLicensesDialog: () -> Unit
+) {
     Card(
         colors = CardDefaults.cardColors(
             MaterialTheme.colorScheme.surface
         ),
         modifier = Modifier
             .fillMaxWidth(),
-        shape = RoundedCornerShape(15.dp),
+        shape = RoundedCornerShape(15.dp)
 
     ) {
         Row(
             modifier = Modifier
                 .padding(start = 22.dp, top = 22.dp, end = 22.dp, bottom = 12.dp),
-            horizontalArrangement = spacedBy(10.dp),
+            horizontalArrangement = spacedBy(10.dp)
         ) {
             ColoredIconCircle(
                 baseColor = if (isBeta) {
@@ -89,7 +93,7 @@ fun AppInfoCard(isBeta: Boolean, versionName: String, showChangeLogDialog: () ->
                 Text(
                     text = stringResource(shared.string.app_tagline),
                     style = MaterialTheme.typography.titleMedium,
-                    fontFamily = GoogleSansFlexFontFamily,
+                    fontFamily = GoogleSansFlexFontFamily
                 )
             }
         }
@@ -98,7 +102,7 @@ fun AppInfoCard(isBeta: Boolean, versionName: String, showChangeLogDialog: () ->
             modifier = Modifier
                 .padding(start = 22.dp, end = 22.dp, bottom = 22.dp)
                 .fillMaxWidth(),
-            horizontalArrangement = spacedBy(8.dp),
+            horizontalArrangement = spacedBy(8.dp)
         ) {
             val uriHandler = LocalUriHandler.current
 
@@ -107,7 +111,7 @@ fun AppInfoCard(isBeta: Boolean, versionName: String, showChangeLogDialog: () ->
                     Text(
                         "v$versionName${if (isBeta) "-beta" else ""}",
                         fontFamily = GoogleSansFlexFontFamily,
-                        fontWeight = FontWeight(600),
+                        fontWeight = FontWeight(600)
                     )
                 },
                 leadingIcon = {
@@ -140,7 +144,7 @@ fun AppInfoCard(isBeta: Boolean, versionName: String, showChangeLogDialog: () ->
                         ExtendedTheme.colors.onReleaseVersionContainer
                     }
                 ),
-                onClick = {},
+                onClick = {}
             )
 
             AssistChip(
@@ -159,7 +163,7 @@ fun AppInfoCard(isBeta: Boolean, versionName: String, showChangeLogDialog: () ->
                     Text(
                         "Github",
                         fontFamily = GoogleSansFlexFontFamily,
-                        fontWeight = FontWeight(600),
+                        fontWeight = FontWeight(600)
                     )
                 },
                 leadingIcon = {
@@ -179,7 +183,7 @@ fun AppInfoCard(isBeta: Boolean, versionName: String, showChangeLogDialog: () ->
                 colors = AssistChipDefaults.assistChipColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainer,
                     labelColor = MaterialTheme.colorScheme.onSurface
-                ),
+                )
             )
 
             AssistChip(
@@ -188,7 +192,7 @@ fun AppInfoCard(isBeta: Boolean, versionName: String, showChangeLogDialog: () ->
                     Text(
                         stringResource(shared.string.settings_changelogs_chip_label),
                         fontFamily = GoogleSansFlexFontFamily,
-                        fontWeight = FontWeight(600),
+                        fontWeight = FontWeight(600)
                     )
                 },
                 leadingIcon = {
@@ -208,7 +212,36 @@ fun AppInfoCard(isBeta: Boolean, versionName: String, showChangeLogDialog: () ->
                 colors = AssistChipDefaults.assistChipColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainer,
                     labelColor = MaterialTheme.colorScheme.onSurface
-                ),
+                )
+            )
+
+            AssistChip(
+                onClick = { showLicensesDialog() },
+                label = {
+                    Text(
+                        stringResource(shared.string.settings_licenses_chip_label),
+                        fontFamily = GoogleSansFlexFontFamily,
+                        fontWeight = FontWeight(600)
+                    )
+                },
+                leadingIcon = {
+                    SvgIcon(
+                        resId = shared.drawable.information_icon_vector,
+                        modifier = Modifier
+                            .size(18.dp)
+                            .border(
+                                0.dp,
+                                Color.Transparent,
+                                shape = RoundedCornerShape(50)
+                            ),
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                },
+                shape = RoundedCornerShape(50),
+                colors = AssistChipDefaults.assistChipColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    labelColor = MaterialTheme.colorScheme.onSurface
+                )
             )
 
             AssistChip(
@@ -219,7 +252,7 @@ fun AppInfoCard(isBeta: Boolean, versionName: String, showChangeLogDialog: () ->
                     Text(
                         stringResource(shared.string.settings_website_chip_label),
                         fontFamily = GoogleSansFlexFontFamily,
-                        fontWeight = FontWeight(600),
+                        fontWeight = FontWeight(600)
                     )
                 },
                 leadingIcon = {
@@ -239,13 +272,15 @@ fun AppInfoCard(isBeta: Boolean, versionName: String, showChangeLogDialog: () ->
                 colors = AssistChipDefaults.assistChipColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainer,
                     labelColor = MaterialTheme.colorScheme.onSurface
-                ),
+                )
             )
         }
     }
 }
 
-@Preview(name = "Interactive", showBackground = true, locale = locale)
+private const val PREVIEW_LOCALE = "fr"
+
+@Preview(name = "Interactive", showBackground = true, locale = PREVIEW_LOCALE)
 @Composable
 fun AppInfoCardInteractivePreview() {
     var darkTheme by remember { mutableStateOf(false) }
@@ -255,7 +290,7 @@ fun AppInfoCardInteractivePreview() {
         Box(
             modifier = Modifier
                 .background(MaterialTheme.colorScheme.surfaceContainer)
-                .padding(24.dp),
+                .padding(24.dp)
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -264,7 +299,8 @@ fun AppInfoCardInteractivePreview() {
                 AppInfoCard(
                     isBeta = betaMode,
                     versionName = BuildConfig.VERSION_NAME,
-                    showChangeLogDialog = {}
+                    showChangeLogDialog = {},
+                    showLicensesDialog = {}
                 )
 
                 Column(
@@ -286,7 +322,7 @@ fun AppInfoCardInteractivePreview() {
                             color = MaterialTheme.colorScheme.onSurface,
                             style = MaterialTheme.typography.labelLarge,
                             fontFamily = GoogleSansFlexFontFamily,
-                            fontWeight = FontWeight(800),
+                            fontWeight = FontWeight(800)
                         )
                         Switch(
                             checked = darkTheme,
@@ -304,7 +340,7 @@ fun AppInfoCardInteractivePreview() {
                             color = MaterialTheme.colorScheme.onSurface,
                             style = MaterialTheme.typography.labelLarge,
                             fontFamily = GoogleSansFlexFontFamily,
-                            fontWeight = FontWeight(800),
+                            fontWeight = FontWeight(800)
                         )
                         Switch(
                             checked = betaMode,

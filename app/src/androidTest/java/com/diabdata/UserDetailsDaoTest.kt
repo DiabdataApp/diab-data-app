@@ -6,11 +6,14 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.diabdata.core.database.DiabDataDatabase
 import com.diabdata.core.model.UserDetails
+import com.diabdata.core.model.nowMillisInLong
 import com.diabdata.feature.userProfile.data.UserDetailsDao
 import com.diabdata.shared.utils.dataTypes.BloodType
 import com.diabdata.shared.utils.dataTypes.DiabetesType
 import com.diabdata.shared.utils.dataTypes.Gender
 import com.diabdata.shared.utils.dataTypes.GlucoseUnit
+import java.io.IOException
+import java.time.LocalDate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -18,8 +21,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.IOException
-import java.time.LocalDate
 
 /**
  * Tests for [UserDetailsDao] found at [com.diabdata.feature.userProfile.data.UserDetailsDao].
@@ -102,7 +103,7 @@ class UserDetailsDaoTest {
 
         val updatedUser = testUser.copy(
             firstName = "Updated",
-            lastName = "User",
+            lastName = "User"
         )
 
         userDetailsDao.upsertUserDetails(updatedUser)
@@ -118,7 +119,7 @@ class UserDetailsDaoTest {
         assertEquals(testUser, retrievedUserBefore)
 
         val photoPath = "updated/photo/path"
-        userDetailsDao.updateProfilePhotoPath(photoPath)
+        userDetailsDao.updateProfilePhotoPath(photoPath, nowMillisInLong())
 
         val retrievedUserAfter = userDetailsDao.getUserDetails().first()
         assertEquals(photoPath, retrievedUserAfter!!.profilePhotoPath)

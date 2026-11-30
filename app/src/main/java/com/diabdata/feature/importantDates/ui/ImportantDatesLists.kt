@@ -31,20 +31,20 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.diabdata.core.database.DataViewModel
 import com.diabdata.core.model.ImportantDate
+import com.diabdata.core.model.UNKNOWN_TIME_DEFAULT
 import com.diabdata.core.ui.components.cardsList.CardItem
 import com.diabdata.core.ui.components.cardsList.CardsList
 import com.diabdata.core.ui.theme.DiabDataTheme
 import com.diabdata.core.ui.theme.GoogleSansFlexFontFamily
 import com.diabdata.core.utils.ui.ColoredIconCircleProps
 import com.diabdata.core.utils.ui.SvgIcon
-import com.diabdata.feature.settings.sections.dataSettings.ui.components.locale
 import com.diabdata.feature.userProfile.UserProfileViewModel
+import com.diabdata.shared.R as shared
 import com.diabdata.shared.utils.dataTypes.AddableType
 import com.diabdata.shared.utils.dataTypes.DiabetesType
 import com.diabdata.shared.utils.dateUtils.formatLocalDate
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
-import com.diabdata.shared.R as shared
 
 @Composable
 fun ImportantDatesList(viewModel: DataViewModel) {
@@ -88,8 +88,9 @@ fun ImportantDatesListContent(
                     date = diagnosisDate,
                     importantDate = diagnosisLabel,
                     isArchived = false,
-                    createdAt = diagnosisDate,
-                    updatedAt = diagnosisDate
+                    createdAt = UNKNOWN_TIME_DEFAULT,
+                    updatedAt = UNKNOWN_TIME_DEFAULT,
+                    entryUuid = "diagnosis-date"
                 )
             )
         }
@@ -172,9 +173,9 @@ fun ImportantDatesListContent(
     )
 }
 
-const val locale = "fr"
+private const val PREVIEW_LOCALE = "fr"
 
-@Preview(name = "Interactive", showBackground = true, locale = locale)
+@Preview(name = "Interactive", showBackground = true, locale = PREVIEW_LOCALE)
 @Composable
 fun ImportantDatesListPreview() {
     var darkTheme by remember { mutableStateOf(false) }
@@ -196,17 +197,19 @@ fun ImportantDatesListPreview() {
             importantDate = "Diagnostic du diabète",
             date = firstDate,
             id = 1,
-            createdAt = firstDate,
+            createdAt = UNKNOWN_TIME_DEFAULT,
             isArchived = false,
-            updatedAt = firstDate,
+            updatedAt = UNKNOWN_TIME_DEFAULT,
+            entryUuid = "preview-1"
         ),
         ImportantDate(
             importantDate = "Pose de pompe à insuline",
             date = secondDate,
             id = 2,
-            createdAt = secondDate,
+            createdAt = UNKNOWN_TIME_DEFAULT,
             isArchived = false,
-            updatedAt = secondDate,
+            updatedAt = UNKNOWN_TIME_DEFAULT,
+            entryUuid = "preview-2"
         )
     )
 
@@ -214,7 +217,7 @@ fun ImportantDatesListPreview() {
         Box(
             modifier = Modifier
                 .background(MaterialTheme.colorScheme.surfaceContainer)
-                .padding(24.dp),
+                .padding(24.dp)
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -242,7 +245,7 @@ fun ImportantDatesListPreview() {
                             color = MaterialTheme.colorScheme.onSurface,
                             style = MaterialTheme.typography.labelLarge,
                             fontFamily = GoogleSansFlexFontFamily,
-                            fontWeight = FontWeight(800),
+                            fontWeight = FontWeight(800)
                         )
                         Switch(
                             checked = darkTheme,

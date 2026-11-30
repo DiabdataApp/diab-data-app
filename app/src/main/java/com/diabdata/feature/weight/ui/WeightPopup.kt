@@ -18,12 +18,14 @@ import androidx.compose.ui.text.input.KeyboardType
 import com.diabdata.core.database.DataViewModel
 import com.diabdata.core.database.converters.toEntity
 import com.diabdata.core.model.Weight
-import com.diabdata.shared.utils.dataTypes.AddableType
+import com.diabdata.core.model.newEntryUuid
+import com.diabdata.core.model.nowMillis
 import com.diabdata.core.ui.components.addDataPopup.BasePopupLayout
-import com.diabdata.core.ui.components.date_components.DateSelector
-import kotlinx.coroutines.launch
-import java.time.LocalDate
+import com.diabdata.core.ui.components.dateComponents.DateSelector
 import com.diabdata.shared.R as shared
+import com.diabdata.shared.utils.dataTypes.AddableType
+import java.time.LocalDate
+import kotlinx.coroutines.launch
 
 @Composable
 fun WeightPopup(
@@ -48,13 +50,20 @@ fun WeightPopup(
 
     BasePopupLayout(
         title = stringResource(
-            if (toUpdate == null) shared.string.popup_title_add else shared.string.popup_title_update,
+            if (toUpdate ==
+                null
+            ) {
+                shared.string.popup_title_add
+            } else {
+                shared.string.popup_title_update
+            },
             AddableType.WEIGHT.getDisplayName(context)
         ),
         icon = AddableType.WEIGHT.iconRes,
         onDismiss = onDismiss,
         onConfirm = {
             weightText.replace(',', '.').toFloatOrNull()?.let { value ->
+                val now = nowMillis()
                 val entry = DataViewModel.MixedDbEntry.WeightEntry(
                     id = toUpdate?.id ?: 0,
                     date = selectedDate.atStartOfDay(),
@@ -62,8 +71,9 @@ fun WeightPopup(
                     value = value,
                     icon = AddableType.WEIGHT.iconRes,
                     isArchived = toUpdate?.isArchived ?: false,
-                    createdAt = toUpdate?.createdAt ?: today,
-                    updatedAt = today
+                    createdAt = toUpdate?.createdAt ?: now,
+                    updatedAt = now,
+                    entryUuid = toUpdate?.entryUuid ?: newEntryUuid()
                 )
                 if (toUpdate == null) {
                     dataViewModel.addWeight(entry.toEntity() as Weight)

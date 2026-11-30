@@ -4,15 +4,16 @@ import android.content.Context
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import com.diabdata.core.model.toLocalDate
 import com.diabdata.feature.treatments.data.TreatmentDao
 import com.diabdata.shared.utils.dateUtils.getNumberOfDaysUntil
 import com.google.android.gms.wearable.PutDataMapRequest
 import com.google.android.gms.wearable.Wearable
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import java.time.LocalDate
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.tasks.await
-import java.time.LocalDate
 
 @HiltWorker
 class ExpiringTreatmentComplicationUpdateWorker @AssistedInject constructor(
@@ -38,7 +39,7 @@ class ExpiringTreatmentComplicationUpdateWorker @AssistedInject constructor(
             val dataMapRequest = PutDataMapRequest.create("/complications/treatment_expiry")
 
             if (nextTreatment != null) {
-                val elapsed = nextTreatment.createdAt.getNumberOfDaysUntil()
+                val elapsed = nextTreatment.createdAt.toLocalDate().getNumberOfDaysUntil()
                 val numberOfDays = nextTreatment.expirationDate.getNumberOfDaysUntil()
                 val nextTreatmentIcon = nextTreatment.type.toString()
 

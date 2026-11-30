@@ -225,34 +225,72 @@ This project follows a **feature branch** workflow with three main branches:
 
 ### Branch naming convention
 
-- First letter of your first name, capitalized (e.g., `F`)
-- Your last name, in uppercase (e.g., `COSSU`)
-- A dash `-`
-- A short, capitalized identifier for the feature (spaces replaced by underscores)
+- First letter of your first name in lowercase (e.g., `f`)
+- Your last name in lowercase (e.g., `cossu`)
+- An underscore `_`
+- A short description or name for the feature in lowercase with underscores `_` to replace spaces
 
-**Example:** Florian Cossu working on updating the database → `FCOSSU-Database_migration`
+**Example:** Florian Cossu working on updating the database → `fcossu_database_migration`
+
+### Code style
+
+- The project uses ktlint, with the `android_studio` code style and 100 characters line length.
+- The rules can be found in `.editorconfig` that Android Studio applies automatically.
+- Before pushing always run the formatting command below and fix any blocking errors.
+
+```bash
+  ./gradlew ktlintFormat --continue
+```
+
+- And then run a lint check to ensure proper formatting before pushing:
+
+```bash
+  ./gradlew ktlintCheck --continue
+```
+
+- Improperly formatted code will make the CI tests fail.
+- (Bonus) don't forget to run the git blame ignore revs to skip over large reformatting commits
+
+```bash
+  git config blame.ignoreRevsFile .git-blame-ignore-revs
+```
 
 ### Workflow
 
 1. Create your Feature Branch from `dev`:
 
-  ```bash
+```bash
   git checkout dev
   git pull origin dev
-  git checkout -b FCOSSU-Database_migration
-  ```
+  git checkout -b fcossu_database_migration
+```
 
 2. Commit your changes:
 
-  ```bash
-  git commit -m 'Add some new feature'
-  ```
+```bash
+  git commit -m '[FEAT] Add database migration'
+```
+
+> [!NOTE]
+> Commit message you can use prefixes for the first line to
+> better convey what your changes focus on. Here's a list:
+>
+> - `[FIX]` for fixes
+>
+> Older commits may use variants (e.g. feature, refacto) ; please use the forms below for new commits.
+>
+> - `[FEAT]` for a new feature
+> - `[REFACTOR]` for code refactoring
+> - `[MAINTENANCE]` for maintenance updates such as dependencies updates / upgrades
+> - `[STYLE]` for code styling and linting
+> - `[TEST]` for changes that solely add test implementations
+> - `[DOCS]` for changes in documentation (READMEs, in code KDocs, etc)
 
 3. Push your branch and open a Pull Request → `dev`:
 
-  ```bash
-  git push origin FCOSSU-Database_migration
-  ```
+```bash
+git push origin fcossu_database_migration
+```
 
 4. Once the PR is reviewed and merged into `dev`:
     - CI tests run automatically
@@ -271,9 +309,120 @@ Google's [Material Symbols & Icons](https://fonts.google.com/icons?icon.size=24&
 The settings used to retrieve the SVG files are:
 
 | variant  | weight | grade | optical size | style                            |
-|:--------:|:------:|:-----:|:------------:|:---------------------------------|
+| :------: | :----: | :---: | :----------: | :------------------------------- |
 | Outlined |  400   |   0   |      24      | Material Symbols (new) - Rounded |
 |  Filled  |  400   |   0   |      24      | Material Symbols (new) - Rounded |
+
+Material Symbols are © Google and distributed under
+the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Some icons in
+`shared/src/main/res/drawable/` are hand-modified versions of them. The license requires modified files
+to say so (section 4(b)), so any icon you change must start with a comment like:
+
+```xml
+<!-- Modified from Material Symbols "medication" (Google, Apache 2.0) -->
+```
+
+The app font is [Google Sans Flex](https://fonts.google.com/specimen/Google+Sans+Flex), © Google, under
+the [SIL Open Font License 1.1](licenses/google_sans_flex_OFL.txt).
+
+## Manually declaring licenses and notices
+
+The in-app licenses screens are generated at build time by
+[AboutLibraries](https://github.com/mikepenz/AboutLibraries). The `app` and `wear` modules build two
+separate APKs with different dependencies, so each one has its own configuration folder:
+
+| Module | Configuration  | Content                                                                            |
+| :----- | :------------- | :--------------------------------------------------------------------------------- |
+| `app`  | `app/config/`  | Google Sans Flex, Material Symbols, SQLCipher license text, Play services, notices |
+| `wear` | `wear/config/` | Material Symbols, Play services, notices                                           |
+
+Each folder holds `libraries/` (manual entries) and `licenses/` (license texts). Assets that are not
+Gradle dependencies (like the font or the icons) are declared there.
+
+If the OFL text changes, regenerate its definition from the project root:
+
+```bash
+jq -Rs '{hash: "OFL-1.1", name: "SIL Open Font License 1.1", url: "https://openfontlicense.org", content: .}' \
+  licenses/google_sans_flex_OFL.txt > app/config/licenses/OFL-1.1.json
+```
+
+### Third-party notices
+
+Some libraries ship a `NOTICE` file that must be reproduced (Apache License 2.0, section 4(d)). Each APK
+shows its own notices in a "Third-party notices" entry, generated from a plain-text source:
+
+| APK   | Source                                 | Generated file                                  |
+| :---- | :------------------------------------- | :---------------------------------------------- |
+| Phone | `licenses/third_party_notices.md`      | `app/config/licenses/third_party_notices.json`  |
+| Wear  | `licenses/third_party_notices_wear.md` | `wear/config/licenses/third_party_notices.json` |
+
+The licenses dialog shows plain text, so use underlined headings (`===`, `---`) rather than Markdown `#`.
+After editing a source file, regenerate its JSON from the project root:
+
+```bash
+# Phone
+jq -Rs '{hash: "third-party-notices", name: "Third-party notices", content: .}' \
+  licenses/third_party_notices.md > app/config/licenses/third_party_notices.json
+
+# Wear
+jq -Rs '{hash: "third-party-notices", name: "Third-party notices", content: .}' \
+  licenses/third_party_notices_wear.md > wear/config/licenses/third_party_notices.json
+```
+
+To find the `NOTICE` files actually shipped, look inside the built APK:
+
+```bash
+unzip -l app/build/outputs/apk/release/app-release.apk | grep -i notice
+```
+
+### Updating Google Play services
+
+Google Play services libraries (`com.google.android.gms:play-services-*`) bundle third-party open-source
+libraries. AboutLibraries only sees their POM, which declares the "Android Software Development Kit License",
+so their bundled libraries are declared manually, **in both `app/config/libraries/` and
+`wear/config/libraries/`** since both APKs depend on Play services. Their `uniqueId` starts with
+`com.google.android.gms.thirdparty:` (or uses their real Maven coordinates when they have some).
+
+Each `.aar` lists its bundled libraries in two files:
+
+- `third_party_licenses.json`: an index of `{"Library name": {"start": …, "length": …}}`
+- `third_party_licenses.txt`: all the license texts, one after the other
+
+**Whenever you update a Play services dependency:**
+
+1. Build once so Gradle downloads the new versions, then list every library bundled in the `.aar` files:
+
+    ```bash
+    find ~/.gradle/caches/modules-2/files-2.1/com.google.android.gms -name "play-services-*.aar" \
+      -exec sh -c 'unzip -p "$1" third_party_licenses.json | jq -r "keys[]"' _ {} \; | sort -u
+    ```
+
+    The Gradle cache may still hold older versions: only the versions declared in
+    `gradle/libs.versions.toml` matter. The two APKs may not use the same Play services modules: check each
+    one with `./gradlew :app:dependencies` and `./gradlew :wear:dependencies`
+    (`--configuration releaseRuntimeClasspath`).
+
+2. Compare the list with each licenses screen. A library is already covered if the APK depends on it
+   directly (Guava, Kotlin, Dagger…) or if it has a manual entry in that module's `config/libraries/`.
+
+3. For each missing library, read the start of its license text, using the `start` and `length` values
+   from the index (`tail` counts from 1, hence the `+ 1`):
+
+    ```bash
+    unzip -p <path/to/file.aar> third_party_licenses.txt | tail -c +$((start + 1)) | head -c "$length" | head -n 15
+    ```
+
+4. Add a manual entry in the `config/libraries/` folder of **each module that ships it**:
+    - **Apache 2.0**: use `"licenses": ["Apache-2.0"]`, its text is already bundled.
+    - **Any other license** (MIT, BSD…): also add a license file in the same module's `config/licenses/`
+      with the full text, copyright line included, and a **unique** `hash` (e.g. `MIT-animal-sniffer`).
+      Never reuse a generic hash like `MIT`: the plugin would merge it with the existing license and
+      replace the text shown for other libraries.
+
+5. Check both licenses screens: each new entry opens its license text, and existing entries are unchanged.
+
+Libraries currently declared manually for Play services (in both modules): Animal Sniffer (MIT), apksig,
+gsfclient, java_annotations, JsInterop Annotations, JSR 250 and SafeParcelable library (Apache 2.0).
 
 <!-- ROADMAP -->
 

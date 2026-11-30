@@ -8,6 +8,7 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
@@ -79,21 +80,26 @@ fun <T> EnumDropdown(
                     IconButton(onClick = { query = "" }) {
                         Icon(
                             imageVector = Icons.Outlined.Search,
-                            contentDescription = stringResource(shared.string.popup_placeholder_search)
+                            contentDescription = stringResource(
+                                shared.string.popup_placeholder_search
+                            )
                         )
                     }
                 }
             },
             label = { Text(label) },
-            placeholder = { if (isSearchable) Text(stringResource(shared.string.popup_placeholder_search)) },
+            placeholder = {
+                if (isSearchable) Text(stringResource(shared.string.popup_placeholder_search))
+            },
             readOnly = !isSearchable,
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             modifier = Modifier
                 .menuAnchor(
-                    type = if (isSearchable)
+                    type = if (isSearchable) {
                         ExposedDropdownMenuAnchorType.PrimaryEditable
-                    else
-                        ExposedDropdownMenuAnchorType.PrimaryNotEditable,
+                    } else {
+                        ExposedDropdownMenuAnchorType.PrimaryNotEditable
+                    },
                     enabled = true
                 )
                 .fillMaxWidth(),

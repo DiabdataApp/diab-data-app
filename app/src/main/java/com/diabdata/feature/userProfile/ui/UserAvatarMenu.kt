@@ -9,7 +9,6 @@ import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,11 +26,7 @@ import com.diabdata.shared.R
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun UserAvatarMenu(
-    expanded: Boolean,
-    onDismiss: () -> Unit,
-    onEditProfile: () -> Unit
-) {
+fun UserAvatarMenu(expanded: Boolean, onDismiss: () -> Unit, onEditProfile: () -> Unit) {
     var showShareDialog by remember { mutableStateOf<ShareMode?>(null) }
     val groupInteractionSource = remember { MutableInteractionSource() }
 
@@ -63,13 +58,10 @@ fun UserAvatarMenu(
                         color = MenuDefaults.selectableItemColors().leadingIconColor
                     )
                 },
-                shapes = MenuDefaults.itemShape(index = 0, count = 1),
-                colors = MenuDefaults.selectableItemColors(),
                 onClick = {
                     onDismiss()
                     onEditProfile()
-                },
-                selected = false
+                }
             )
         }
 
@@ -91,13 +83,10 @@ fun UserAvatarMenu(
                         color = MenuDefaults.selectableItemColors().leadingIconColor
                     )
                 },
-                shapes = MenuDefaults.itemShape(index = 0, count = 2),
-                colors = MenuDefaults.selectableItemColors(),
                 onClick = {
                     onDismiss()
                     showShareDialog = ShareMode.COMPANION
-                },
-                selected = false
+                }
             )
             // Doctor mode
             DropdownMenuItem(
@@ -109,13 +98,10 @@ fun UserAvatarMenu(
                         color = MenuDefaults.selectableItemColors().leadingIconColor
                     )
                 },
-                shapes = MenuDefaults.itemShape(index = 1, count = 2),
-                colors = MenuDefaults.selectableItemColors(),
                 onClick = {
                     onDismiss()
                     showShareDialog = ShareMode.MEDICAL
-                },
-                selected = false
+                }
             )
         }
     }

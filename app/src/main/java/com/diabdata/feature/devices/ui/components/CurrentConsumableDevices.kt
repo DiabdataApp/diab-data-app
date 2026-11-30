@@ -45,18 +45,21 @@ import com.diabdata.core.utils.ui.SvgIcon
 import com.diabdata.core.utils.ui.darken
 import com.diabdata.core.utils.ui.getItemShape
 import com.diabdata.feature.devices.DevicesViewModel
+import com.diabdata.shared.R as shared
 import com.diabdata.shared.utils.dataTypes.AddableType
 import com.diabdata.shared.utils.dataTypes.MedicalDeviceInfoType
 import com.diabdata.shared.utils.dateUtils.shortenedFormatLocalDate
-import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
-import com.diabdata.shared.R as shared
+import kotlin.time.Instant
+import kotlinx.coroutines.launch
 
 @Composable
 fun CurrentConsumableDevicesList() {
     val devicesViewModel: DevicesViewModel = hiltViewModel()
-    val currentDevices by devicesViewModel.currentConsumableDevices.collectAsState(initial = emptyList())
+    val currentDevices by devicesViewModel.currentConsumableDevices.collectAsState(
+        initial = emptyList()
+    )
     val coroutineScope = rememberCoroutineScope()
 
     val filteredDevices = currentDevices
@@ -90,7 +93,7 @@ fun CurrentConsumableDevicesList() {
                 coroutineScope.launch {
                     devicesViewModel.updateDevice(
                         device.copy(
-                            isFaulty = !device.isLifeSpanOver
+                            isLifeSpanOver = !device.isLifeSpanOver
                         )
                     )
                 }
@@ -108,7 +111,9 @@ fun CurrentConsumableDevicesCards(
 ) {
     val primaryColor = MaterialTheme.colorScheme.primary
 
-    if (devices.isEmpty()) return
+    if (devices.isEmpty()) {
+        return
+    }
 
     val today = LocalDate.now()
 
@@ -116,7 +121,11 @@ fun CurrentConsumableDevicesCards(
         MedicalDeviceCardData(
             device = device,
             titleText = device.name.ifEmpty { device.deviceType.displayName(LocalContext.current) },
-            textColor = if (device.isLifeSpanOver) MaterialTheme.colorScheme.error else device.deviceType.baseColor,
+            textColor = if (device.isLifeSpanOver) {
+                MaterialTheme.colorScheme.error
+            } else {
+                device.deviceType.baseColor
+            },
             addableType = AddableType.DEVICE,
             isLifeSpanOver = device.isLifeSpanOver,
             iconRes = device.deviceType.iconRes,
@@ -129,7 +138,9 @@ fun CurrentConsumableDevicesCards(
 
     Column(modifier = Modifier.fillMaxSize()) {
         Text(
-            text = stringResource(shared.string.devices_home_section_current_consumable_devices_title),
+            text = stringResource(
+                shared.string.devices_home_section_current_consumable_devices_title
+            ),
             style = MaterialTheme.typography.headlineLarge,
             color = MaterialTheme.colorScheme.surfaceTint
         )
@@ -173,7 +184,13 @@ fun CurrentConsumableDevicesCards(
                 ) {
                     ColoredIconCircle(
                         iconRes = card.iconRes,
-                        baseColor = if (card.textColor != primaryColor) card.textColor else card.addableType.baseColor,
+                        baseColor = if (card.textColor !=
+                            primaryColor
+                        ) {
+                            card.textColor
+                        } else {
+                            card.addableType.baseColor
+                        },
                         size = 40.dp,
                         iconSize = 25.dp
                     )
@@ -194,12 +211,12 @@ fun CurrentConsumableDevicesCards(
                                 .fillMaxWidth()
                                 .padding(bottom = 4.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
                             FlowRow(
                                 modifier = Modifier.weight(1f),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 val space = 4.dp
 
@@ -256,7 +273,7 @@ fun CurrentConsumableDevicesCards(
                                 }
                             }
 
-                            Row (
+                            Row(
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -296,11 +313,13 @@ fun CurrentConsumableDevicesCards(
                                 SvgIcon(
                                     resId = shared.drawable.warning_icon_vector,
                                     color = MedicalDeviceInfoType.WIRELESS_PATCH.baseColor,
-                                    modifier = Modifier.size(20.dp),
+                                    modifier = Modifier.size(20.dp)
                                 )
                                 Text(
-                                    text = stringResource(shared.string.devices_device_replacement_warning),
-                                    color = card.device.deviceType.baseColor,
+                                    text = stringResource(
+                                        shared.string.devices_device_replacement_warning
+                                    ),
+                                    color = card.device.deviceType.baseColor
                                 )
                             } else {
                                 Text(
@@ -317,7 +336,11 @@ fun CurrentConsumableDevicesCards(
                                 LinearProgressIndicator(
                                     progress = { progress },
                                     modifier = Modifier.weight(1f),
-                                    color = if (card.isLifeSpanOver) MaterialTheme.colorScheme.error else card.textColor,
+                                    color = if (card.isLifeSpanOver) {
+                                        MaterialTheme.colorScheme.error
+                                    } else {
+                                        card.textColor
+                                    },
                                     trackColor = MaterialTheme.colorScheme.surfaceVariant
                                 )
                                 Text(
@@ -336,7 +359,9 @@ fun CurrentConsumableDevicesCards(
 }
 
 @Preview(
-    showBackground = true, locale = "en", showSystemUi = false,
+    showBackground = true,
+    locale = "en",
+    showSystemUi = false,
     wallpaper = Wallpapers.NONE,
     uiMode = Configuration.UI_MODE_TYPE_NORMAL
 )
@@ -355,13 +380,14 @@ fun ConsumableDevicesListPreview() {
             referenceNumber = "UTIUFYEGI",
             manufacturer = "Dexcom",
             deviceType = MedicalDeviceInfoType.CONTINUOUS_GLUCOSE_MONITORING_SYSTEM_TRANSMITTER,
-            createdAt = today.minusDays(75),
+            createdAt = Instant.parse(today.minusDays(75).toString()),
             isArchived = false,
             lifeSpan = 90,
             isFaulty = false,
             isReported = false,
             isLifeSpanOver = false,
-            updatedAt = LocalDate.of(2025, 9, 1)
+            updatedAt = Instant.parse(LocalDate.of(2025, 9, 1).toString()),
+            entryUuid = "preview-1"
         ),
         MedicalDevice(
             id = 2,
@@ -373,13 +399,14 @@ fun ConsumableDevicesListPreview() {
             referenceNumber = "1R5TFG",
             manufacturer = "Insulet",
             deviceType = MedicalDeviceInfoType.WIRELESS_PATCH,
-            createdAt = today.minusDays(27),
+            createdAt = Instant.parse(today.minusDays(27).toString()),
             isArchived = false,
             lifeSpan = 3,
             isFaulty = false,
             isReported = false,
             isLifeSpanOver = false,
-            updatedAt = LocalDate.of(2025, 9, 1)
+            updatedAt = Instant.parse(LocalDate.of(2025, 9, 1).toString()),
+            entryUuid = "preview-2"
         ),
         MedicalDevice(
             id = 2,
@@ -391,13 +418,14 @@ fun ConsumableDevicesListPreview() {
             referenceNumber = "1R5TFG",
             manufacturer = "Insulet",
             deviceType = MedicalDeviceInfoType.WIRELESS_PATCH,
-            createdAt = today.minusDays(2),
+            createdAt = Instant.parse(today.minusDays(2).toString()),
             isArchived = false,
             lifeSpan = 3,
             isFaulty = true,
             isReported = false,
             isLifeSpanOver = false,
-            updatedAt = LocalDate.of(2025, 9, 1)
+            updatedAt = Instant.parse(LocalDate.of(2025, 9, 1).toString()),
+            entryUuid = "preview-3"
         )
     )
 

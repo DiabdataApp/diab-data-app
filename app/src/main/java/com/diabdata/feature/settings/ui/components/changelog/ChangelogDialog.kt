@@ -66,7 +66,7 @@ fun ChangelogDialog(onDismiss: () -> Unit) {
             Column(
                 modifier = Modifier
                     .padding(24.dp)
-                    .fillMaxWidth(),
+                    .fillMaxWidth()
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     SvgIcon(
@@ -76,7 +76,7 @@ fun ChangelogDialog(onDismiss: () -> Unit) {
                     )
                     Spacer(Modifier.width(12.dp))
                     Text(
-                        text = "Updates - 09/08/2026",
+                        text = "Updates - 30/11/2026",
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -90,27 +90,35 @@ fun ChangelogDialog(onDismiss: () -> Unit) {
                         .heightIn(max = maxHeight)
                 ) {
                     changelogSection(
-                        "New features",
+                        "\uD83D\uDCDC Open-Source Licenses",
                         listOf(
-                            "Added scheduled backup feature",
-                            "Added database encryption. if data was already stored it will be migrated.",
-                            "Added backup encryption.",
-                            "Consolidated data export and changed backup format."
+                            "New About screen (Settings → About) showing the app version and the list of open-source licenses.",
+                            "License texts now open directly in the app, in an easier-to-read font."
                         )
                     )
 
                     changelogSection(
-                        "GUI",
+                        "\uD83D\uDD04 Backup Import",
                         listOf(
-                            "Improved navigation bar responsiveness.",
-                            "Overhauled settings menu."
+                            "Re-importing a backup no longer fails because of duplicate entries: the most recent version of each entry is kept.",
+                            "Older backups still import correctly."
                         )
                     )
 
                     changelogSection(
-                        "Bug fixes",
+                        "\uD83D\uDCE6 App Size",
                         listOf(
-                            "Fixed conditional display issue of important date card on home screen."
+                            "The app is lighter: about 16 MB instead of 22 MB."
+                        )
+                    )
+
+                    changelogSection(
+                        "\uD83D\uDC1B Bug Fixes",
+                        listOf(
+                            "Fixed a crash when updating the app from an older version.",
+                            "Fixed recycling a medical device updating the wrong information.",
+                            "Date pickers now follow the app's language.",
+                            "Fixed the \"0 days\" label and missing French translations."
                         )
                     )
                 }

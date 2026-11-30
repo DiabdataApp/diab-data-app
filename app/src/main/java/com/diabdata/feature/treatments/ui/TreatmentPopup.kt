@@ -16,14 +16,16 @@ import androidx.compose.ui.res.stringResource
 import com.diabdata.core.database.DataViewModel
 import com.diabdata.core.database.converters.toEntity
 import com.diabdata.core.model.Treatment
-import com.diabdata.shared.utils.dataTypes.AddableType
-import com.diabdata.shared.utils.dataTypes.TreatmentType
+import com.diabdata.core.model.newEntryUuid
+import com.diabdata.core.model.nowMillis
 import com.diabdata.core.ui.components.actionInput.EnumDropdown
 import com.diabdata.core.ui.components.addDataPopup.BasePopupLayout
-import com.diabdata.core.ui.components.date_components.DateSelector
-import kotlinx.coroutines.launch
-import java.time.LocalDate
+import com.diabdata.core.ui.components.dateComponents.DateSelector
 import com.diabdata.shared.R as shared
+import com.diabdata.shared.utils.dataTypes.AddableType
+import com.diabdata.shared.utils.dataTypes.TreatmentType
+import java.time.LocalDate
+import kotlinx.coroutines.launch
 
 @Composable
 fun TreatmentPopup(
@@ -50,12 +52,19 @@ fun TreatmentPopup(
 
     BasePopupLayout(
         title = stringResource(
-            if (toUpdate == null) shared.string.popup_title_add else shared.string.popup_title_update,
+            if (toUpdate ==
+                null
+            ) {
+                shared.string.popup_title_add
+            } else {
+                shared.string.popup_title_update
+            },
             AddableType.TREATMENT.getDisplayName(context)
         ),
         icon = AddableType.TREATMENT.iconRes,
         onDismiss = onDismiss,
         onConfirm = {
+            val now = nowMillis()
             val treatmentEntry = DataViewModel.MixedDbEntry.TreatmentEntry(
                 id = toUpdate?.id ?: 0,
                 date = selectedDate.atStartOfDay(),
@@ -64,8 +73,9 @@ fun TreatmentPopup(
                 treatmentType = selectedTreatmentType,
                 icon = AddableType.TREATMENT.iconRes,
                 isArchived = toUpdate?.isArchived ?: false,
-                createdAt = toUpdate?.createdAt ?: today,
-                updatedAt = today
+                createdAt = toUpdate?.createdAt ?: now,
+                updatedAt = now,
+                entryUuid = toUpdate?.entryUuid ?: newEntryUuid()
             )
             if (toUpdate == null) {
                 dataViewModel.addTreatment(treatmentEntry.toEntity() as Treatment)

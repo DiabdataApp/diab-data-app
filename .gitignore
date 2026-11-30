@@ -2,7 +2,7 @@
 # Android Studio / IntelliJ
 # --------------------
 *.iml
-.idea/
+.idea/*
 !.idea/codeStyles/
 !.idea/inspectionProfiles/
 
@@ -60,3 +60,5 @@ captures/
 *.swp
 *.tmp
 /.artifacts/
+*PLAN.md
+*INVESTIGATION.md

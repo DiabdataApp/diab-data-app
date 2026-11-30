@@ -28,6 +28,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.diabdata.core.database.DataViewModel
 import com.diabdata.core.model.Medication
 import com.diabdata.core.model.Treatment
+import com.diabdata.core.model.newEntryUuid
+import com.diabdata.core.model.nowMillis
 import com.diabdata.core.ui.components.actionInput.AddDataFab
 import com.diabdata.core.ui.components.addDataPopup.AddDataPopup
 import com.diabdata.core.ui.components.noDataView.NoDataView
@@ -37,17 +39,15 @@ import com.diabdata.feature.dataMatrixScanner.ui.ScanResult
 import com.diabdata.feature.dataMatrixScanner.ui.ScannableTypes
 import com.diabdata.feature.dataMatrixScanner.utils.MedicationInfo
 import com.diabdata.feature.home.components.LatestMeasurements
-import com.diabdata.shared.utils.dataTypes.AddableType
-import kotlinx.coroutines.launch
-import java.time.LocalDate
 import com.diabdata.shared.R as shared
+import com.diabdata.shared.utils.dataTypes.AddableType
+import java.time.LocalDate
+import kotlinx.coroutines.launch
 
 @RequiresApi(Build.VERSION_CODES.P)
 @Composable
 @Suppress("unused")
-fun HomeScreen(
-    dataViewModel: DataViewModel
-) {
+fun HomeScreen(dataViewModel: DataViewModel) {
     val scannerViewModel: ScannerViewModel = hiltViewModel()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -55,10 +55,12 @@ fun HomeScreen(
     val hasData = availability.hasAnyData
     val (selectedType, setSelectedType) = remember { mutableStateOf<AddableType?>(null) }
     var showScanner by remember { mutableStateOf(false) }
-    val unknownGtin = stringResource(shared.string.medications_unknown_medication_code_error_message)
+    val unknownGtin =
+        stringResource(shared.string.medications_unknown_medication_code_error_message)
     val scrollState = rememberScrollState()
     val permissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission(), onResult = { isGranted ->
+        contract = ActivityResultContracts.RequestPermission(),
+        onResult = { isGranted ->
             if (isGranted) {
                 showScanner = true
             } else {
@@ -68,7 +70,8 @@ fun HomeScreen(
                     Toast.LENGTH_SHORT
                 ).show()
             }
-        })
+        }
+    )
 
     Box(modifier = Modifier.fillMaxSize()) {
         if (hasData) {
@@ -110,7 +113,11 @@ fun HomeScreen(
                                 setSelectedType(AddableType.TREATMENT)
                             } else {
                                 Log.d("HomeScreen", "Unknown Gtin: ${info.gtin}")
-                                Toast.makeText(context, "$unknownGtin ${info.gtin}", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(
+                                    context,
+                                    "$unknownGtin ${info.gtin}",
+                                    Toast.LENGTH_SHORT
+                                ).show()
                             }
                         }
 
@@ -138,16 +145,17 @@ fun HomeScreen(
 }
 
 private fun mapToTreatment(info: MedicationInfo, entity: Medication): Treatment {
-    val today = LocalDate.now()
+    val now = nowMillis()
     val expiration =
         info.expiration?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: LocalDate.now()
 
     return Treatment(
         expirationDate = expiration,
         name = entity.fullName,
-        createdAt = today,
+        createdAt = now,
         isArchived = false,
         type = entity.treatmentType,
-        updatedAt = LocalDate.now()
+        updatedAt = now,
+        entryUuid = newEntryUuid()
     )
 }
