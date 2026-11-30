@@ -22,7 +22,7 @@ import com.mikepenz.aboutlibraries.Libs
 import com.mikepenz.aboutlibraries.util.withJson
 
 @Composable
-fun LicensesScreen() {
+fun LicensesScreen(onLibraryClick: (String) -> Unit) {
     val transformationSpec = rememberTransformationSpec()
     val transformingLazyColumnState = rememberTransformingLazyColumnState()
 
@@ -54,7 +54,9 @@ fun LicensesScreen() {
                         .fillMaxWidth()
                         .transformedHeight(this, transformationSpec),
                     transformation = SurfaceTransformation(transformationSpec),
-                    onClick = {}
+                    onClick = {
+                        onLibraryClick(library.uniqueId)
+                    }
                 ) {
                     Text(library.name)
                 }

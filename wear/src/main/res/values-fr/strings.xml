@@ -5,4 +5,5 @@
     <string name="complication_label">Appareils à remplacer</string>
     <string name="version_label">"v%1$s (%2$s)"</string>
     <string name="show_licenses_button_label">"Licences"</string>
+    <string name="licenses_not_found">Licence introuvable</string>
 </resources>

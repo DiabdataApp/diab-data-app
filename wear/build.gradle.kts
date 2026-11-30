@@ -32,8 +32,8 @@ android {
         applicationId = "com.diabdata"
         minSdk = 26
         targetSdk = 36
-        versionCode = 15
-        versionName = "1.7"
+        versionCode = 16
+        versionName = "1.8"
     }
 
     if (storeF != null && storeF.exists()) {
