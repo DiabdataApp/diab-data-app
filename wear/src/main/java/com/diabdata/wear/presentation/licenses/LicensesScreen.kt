@@ -29,13 +29,15 @@ fun LicensesScreen(onLibraryClick: (String) -> Unit) {
     val transformingLazyColumnState = rememberTransformingLazyColumnState()
 
     ScreenScaffold(
-        modifier = Modifier.fillMaxSize(), scrollState = transformingLazyColumnState
+        modifier = Modifier.fillMaxSize(),
+        scrollState = transformingLazyColumnState
     ) { contentPadding ->
         val context = LocalContext.current
         val libs = remember { Libs.Builder().withJson(context, R.raw.aboutlibraries).build() }
 
         TransformingLazyColumn(
-            state = transformingLazyColumnState, contentPadding = contentPadding
+            state = transformingLazyColumnState,
+            contentPadding = contentPadding
         ) {
             item {
                 ListHeader(
@@ -59,7 +61,9 @@ fun LicensesScreen(onLibraryClick: (String) -> Unit) {
                     },
                     label = {
                         Text(
-                            text = library.name, maxLines = 1, overflow = TextOverflow.Ellipsis
+                            text = library.name,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     },
                     secondaryLabel = {
