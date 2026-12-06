@@ -26,7 +26,11 @@ jobs:
             --arg name  "$MILESTONE_TITLE" \
             --arg desc  "$MILESTONE_DESC" \
             --arg team  "$LINEAR_TEAM_ID" \
-            '{ query: $query, variables: { input: { name: $name, description: $desc, teamIds: [$team] } } }')
+            '
+              (if ($desc | length) > 255 then $desc[0:251]+"..." else $desc end) as $short |
+              { query: $query, variables: { input: { name: $name, description: $short, content: $desc, teamIds: [$team] } } }
+            '
+          )
 
           RESPONSE=$(curl \
             -sS \
