@@ -37,8 +37,8 @@ android {
         testApplicationId = "com.diabdata.test"
         minSdk = 26
         targetSdk = 36
-        versionCode = 15
-        versionName = "4.9.8"
+        versionCode = 16
+        versionName = "4.9.8.1"
         buildConfigField(
             "String",
             "RELAY_SERVER_URL",
