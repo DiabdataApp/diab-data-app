@@ -1,6 +1,7 @@
 package com.diabdata.core.backup.worker
 
 import android.content.Context
+import android.net.Uri
 import android.provider.DocumentsContract
 import android.util.Log
 import androidx.core.net.toUri
@@ -65,6 +66,9 @@ class BackupWorker @AssistedInject constructor(
      * Retries up to 3 times for any other unexpected failure.
      */
     override suspend fun doWork(): Result {
+        var docUri: Uri? = null
+        var success = false
+
         return try {
             val prefs = dataRepository.getUserPreferences().first() ?: run {
                 return failWithNotification(
@@ -97,7 +101,7 @@ class BackupWorker @AssistedInject constructor(
             val backupPathAccessErrorText =
                 strings.settings_notifications_scheduled_backup_file_access_error
 
-            val docUri = DocumentsContract.createDocument(
+            docUri = DocumentsContract.createDocument(
                 applicationContext.contentResolver,
                 DocumentsContract.buildDocumentUriUsingTree(
                     treeUri,
@@ -112,13 +116,12 @@ class BackupWorker @AssistedInject constructor(
                 )
             }
 
-            val outputStream = applicationContext.contentResolver.openOutputStream(docUri)
-                ?: run {
-                    return failWithNotification(
-                        "openOutputStream returned null",
-                        backupPathAccessErrorText
-                    )
-                }
+            val outputStream = applicationContext.contentResolver.openOutputStream(docUri) ?: run {
+                return failWithNotification(
+                    "openOutputStream returned null",
+                    backupPathAccessErrorText
+                )
+            }
 
             outputStream.use {
                 backupArchiveManager.writeBackup(
@@ -147,6 +150,7 @@ class BackupWorker @AssistedInject constructor(
                 importance = NotificationImportance.LOW
             )
 
+            success = true
             Result.success()
         } catch (e: CancellationException) {
             throw e
@@ -169,23 +173,33 @@ class BackupWorker @AssistedInject constructor(
             Result.failure()
         } catch (e: Exception) {
             Log.e(tag, "Backup failed", e)
-            val errorDetail =
-                "${e.javaClass.simpleName}: ${e.message}\nat ${e.stackTrace.firstOrNull()}"
-            applicationContext.showNotification(
-                title = applicationContext.getString(
-                    strings.settings_notifications_scheduled_backup_error_title
-                ),
-                content = errorDetail,
-                channelName = applicationContext.getString(
-                    strings.settings_notifications_scheduled_data_backup_channel_name
-                ),
-                importance = NotificationImportance.DEFAULT
-            )
 
             if (runAttemptCount < 3) {
                 Result.retry()
             } else {
+                val errorDetail =
+                    "${e.javaClass.simpleName}: ${e.message}\nat ${e.stackTrace.firstOrNull()}"
+                applicationContext.showNotification(
+                    title = applicationContext.getString(
+                        strings.settings_notifications_scheduled_backup_error_title
+                    ),
+                    content = errorDetail,
+                    channelName = applicationContext.getString(
+                        strings.settings_notifications_scheduled_data_backup_channel_name
+                    ),
+                    importance = NotificationImportance.DEFAULT
+                )
+
                 Result.failure()
+            }
+        } finally {
+            if (docUri != null && !success) {
+                runCatching {
+                    DocumentsContract.deleteDocument(
+                        applicationContext.contentResolver,
+                        docUri
+                    )
+                }
             }
         }
     }
